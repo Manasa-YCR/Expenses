@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load humanize static %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading dashboard-heading"><div><div class="eyebrow">Your overview</div><h1>Good day, {{ user.first_name|default:user.username }} <span class="wave">✦</span></h1><p class="text-muted">Here’s your financial snapshot for today.</p></div><div class="heading-actions"><a class="btn btn-light" href="{% url 'income:add' %}"><i class="bi bi-plus-lg"></i> Add income</a><a class="btn btn-primary" href="{% url 'expenses:add' %}"><i class="bi bi-plus-lg"></i> Add expense</a></div></div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-top"><span>Total income</span><span class="stat-icon mint"><i class="bi bi-arrow-down-left"></i></span></div><div class="stat-value">{{ currency }}{{ total_income|floatformat:2|intcomma }}</div><div class="stat-caption">All recorded income</div></div>
+  <div class="stat-card"><div class="stat-top"><span>Total expenses</span><span class="stat-icon rose"><i class="bi bi-arrow-up-right"></i></span></div><div class="stat-value">{{ currency }}{{ total_expense|floatformat:2|intcomma }}</div><div class="stat-caption">All recorded expenses</div></div>
+  <div class="stat-card"><div class="stat-top"><span>Current balance</span><span class="stat-icon violet"><i class="bi bi-wallet"></i></span></div><div class="stat-value">{{ currency }}{{ balance|floatformat:2|intcomma }}</div><div class="stat-caption">Income minus expenses</div></div>
+  <div class="stat-card"><div class="stat-top"><span>Transactions</span><span class="stat-icon blue"><i class="bi bi-arrow-left-right"></i></span></div><div class="stat-value">{{ transaction_count }}</div><div class="stat-caption">Across all your records</div></div>
+</div>
+<div class="stats-grid compact-stats">
+  <div class="mini-stat"><span class="mini-icon orange"><i class="bi bi-sun"></i></span><div><small>Spent today</small><strong>{{ currency }}{{ today_total|floatformat:2|intcomma }}</strong></div></div>
+  <div class="mini-stat"><span class="mini-icon pink"><i class="bi bi-calendar2-month"></i></span><div><small>Spent this month</small><strong>{{ currency }}{{ month_total|floatformat:2|intcomma }}</strong></div></div>
+  {% if budget %}<div class="mini-stat"><span class="mini-icon teal"><i class="bi bi-bullseye"></i></span><div><small>Monthly budget</small><strong>{{ currency }}{{ budget.amount|floatformat:2|intcomma }}</strong></div></div>{% else %}<div class="mini-stat"><span class="mini-icon teal"><i class="bi bi-bullseye"></i></span><div><small>Monthly budget</small><a href="{% url 'budgets:add' %}">Set your first budget</a></div></div>{% endif %}
+</div>
+<div class="row g-4 chart-row">
+  <div class="col-lg-8"><div class="content-card chart-card"><div class="section-heading"><div><h2>Cash flow</h2><p>Income and expenses over the last six months</p></div><span class="chart-badge"><i class="bi bi-activity"></i> 6 months</span></div><div class="chart-wrap"><canvas id="cashFlowChart"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="content-card chart-card"><div class="section-heading"><div><h2>Spending breakdown</h2><p>By category this month</p></div></div><div class="chart-wrap donut-wrap"><canvas id="categoryChart"></canvas></div></div></div>
+</div>
+<div class="content-card table-card"><div class="section-heading"><div><h2>Recent expenses</h2><p>Your latest transactions at a glance</p></div><a class="text-link" href="{% url 'expenses:list' %}">View all <i class="bi bi-arrow-right"></i></a></div>
+{% if recent_expenses %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Transaction</th><th>Category</th><th>Date</th><th>Payment</th><th class="text-end">Amount</th></tr></thead><tbody>
+{% for expense in recent_expenses %}<tr><td><span class="table-icon expense-icon"><i class="bi bi-bag"></i></span><strong>{{ expense.title }}</strong></td><td><span class="category-pill">{{ expense.category.name }}</span></td><td>{{ expense.date|date:"M j, Y" }}</td><td>{{ expense.get_payment_method_display }}</td><td class="text-end amount-expense">− {{ currency }}{{ expense.amount|floatformat:2|intcomma }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state"><i class="bi bi-receipt"></i><p>No expenses yet. Add your first expense to see your activity here.</p><a class="btn btn-primary btn-sm" href="{% url 'expenses:add' %}">Add expense</a></div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  window.moneywiseCharts = {labels: {{ chart_labels|safe }}, expenses: {{ chart_expenses|safe }}, income: {{ chart_income|safe }}, categories: {{ category_labels|safe }}, categoryValues: {{ category_values|safe }}};
+</script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

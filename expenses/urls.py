@@ -1,0 +1,14 @@
+from django.urls import path
+
+from . import views
+
+app_name = "expenses"
+urlpatterns = [
+    path("", views.dashboard, name="dashboard"),
+    path("list/", views.expense_list, name="list"),
+    path("add/", views.expense_create, name="add"),
+    path("<int:pk>/", views.expense_detail, name="detail"),
+    path("<int:pk>/edit/", views.expense_edit, name="edit"),
+    path("<int:pk>/delete/", views.expense_delete, name="delete"),
+    path("transactions/", views.transaction_list, name="transactions"),
+]

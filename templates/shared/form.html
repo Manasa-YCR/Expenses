@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Manage your money</div><h1>{{ title }}</h1><p class="text-muted">Enter the details below to keep your records up to date.</p></div></div>
+<div class="content-card form-card">
+  <form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="form-actions"><button class="btn btn-primary px-4" type="submit">Save changes</button><a class="btn btn-light" href="{% url cancel_url %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}
